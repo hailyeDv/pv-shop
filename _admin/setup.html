@@ -109,6 +109,11 @@ textarea:focus{border-color:var(--accent)}
     <h2><span class="no">3</span>config.js 에 붙여넣기</h2>
     <p class="sub" id="repoSub">아래 내용을 통째로 복사해서 저장소의 config.js 를 덮어쓰고 커밋하면 적용됩니다.</p>
     <textarea id="out" readonly spellcheck="false"></textarea>
+    <div class="fld" id="repoFld" hidden style="margin-top:12px">
+      <label for="repoPath">내 저장소 (계정/저장소)</label>
+      <input id="repoPath" placeholder="hailyeDv/pv-shop" spellcheck="false">
+      <p class="tip">이 파일을 내 컴퓨터에서 열었기 때문에 저장소를 알 수 없습니다. 직접 적어주세요.</p>
+    </div>
     <div class="acts" style="margin-top:11px">
       <button class="btn" id="copyBtn">전체 복사</button>
       <a class="btn ghost" id="editLink" href="#" target="_blank" rel="noopener">GitHub에서 config.js 열기</a>
@@ -147,8 +152,19 @@ if(owner){
     '아래 내용으로 그 저장소의 config.js 를 덮어쓰면 적용됩니다.';
   $('editLink').href='https://github.com/'+owner+'/'+repo+'/edit/main/config.js';
 }else{
-  $('editLink').style.display='none';
   $('repoSub').textContent='아래 내용을 복사해서 저장소의 config.js 를 덮어쓰고 커밋하면 적용됩니다.';
+  $('repoFld').hidden=false;
+  var saved=''; try{ saved=localStorage.getItem('pv_repo')||''; }catch(e){}
+  $('repoPath').value=saved;
+  var syncLink=function(){
+    var v=$('repoPath').value.trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\/+$/,'');
+    try{ localStorage.setItem('pv_repo',$('repoPath').value.trim()); }catch(e){}
+    if(/^[\w.-]+\/[\w.-]+$/.test(v)){
+      $('editLink').href='https://github.com/'+v+'/edit/main/config.js';
+      $('editLink').style.display='';
+    } else $('editLink').style.display='none';
+  };
+  $('repoPath').addEventListener('input',syncLink); syncLink();
 }
 
 /* config.js 본문 만들기 */

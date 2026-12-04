@@ -258,8 +258,9 @@ main{padding-top:14px}
 </div>
 
 <main class="wrap">
-  <a class="setup-bar" id="setupBar" href="setup.html" hidden>
-    <b>아직 구글시트가 연결되지 않았어요.</b> 지금은 샘플 상품을 보는 중입니다. 눌러서 연결하기 →
+  <a class="setup-bar" id="setupBar" href="#" hidden>
+    <b>아직 구글시트가 연결되지 않았어요.</b> 지금은 샘플 상품을 보는 중입니다.
+    저장소의 <code>config.js</code> 에 시트 주소를 넣어주세요. 눌러서 설명 보기 →
   </a>
   <div class="meta">
     <span id="count">불러오는 중…</span>
@@ -370,7 +371,13 @@ function isDone(it){ return /완료|품절|종료/.test(it.status); }
 var CKEY='myo_csv_v1';
 function boot(){
   if(!CFG.SHEET_CSV_URL){
-    document.getElementById('setupBar').hidden = false;
+    var bar=document.getElementById('setupBar'), hn=location.hostname,
+        sg=location.pathname.split('/').filter(Boolean);
+    if(/\.github\.io$/i.test(hn)){
+      var ow=hn.replace(/\.github\.io$/i,'');
+      bar.href='https://github.com/'+ow+'/'+((sg.length&&!/\.html?$/i.test(sg[0]))?sg[0]:hn)+'#readme';
+    }
+    bar.hidden = false;
     apply(SAMPLE.map(normalize).filter(Boolean), '샘플 데이터'); return;
   }
   /* 지난번에 받아둔 시트가 있으면 먼저 그려서 바로 보이게 하고, 뒤에서 최신본을 받아 교체 */

@@ -1,0 +1,6 @@
+# GitHub Pages(Jekyll) 빌드 설정
+# _admin 폴더는 사이트로 공개되지 않습니다. 저장소에는 남아 있고, 주인만 내려받아 씁니다.
+exclude:
+  - _admin
+  - README.md
+  - data
