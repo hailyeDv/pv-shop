@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>멍요네 PV 쇼핑몰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 고정 헤더 + 필터바 / 카드 그리드 본문 / 하단 고정 탭바 (판매·구매·즐겨찾기) */
+:root{
+  --bg:#f7f2fd; --surface:#ffffff; --surface-2:#fbf8ff;
+  --ink:#3b2a52; --ink-soft:#827597; --line:#ece3f7;
+  --accent:#a97fd6; --accent-strong:#7e4fb5; --accent-wash:#f3ebfd;
+  --hot:#e5417f; --ok:#2fa897; --done:#a99fb5;
+  --shadow:0 2px 10px rgba(93,62,140,.07);
+  --r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1c1526; --surface:#261c33; --surface-2:#2d2240;
+    --ink:#f0e8fa; --ink-soft:#b3a4c9; --line:#3a2d4d;
+    --accent:#bd97e6; --accent-strong:#d2b4f2; --accent-wash:#352746;
+    --hot:#ff7ab0; --ok:#5fd6c3; --done:#8d81a3;
+    --shadow:0 2px 12px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1c1526; --surface:#261c33; --surface-2:#2d2240;
+  --ink:#f0e8fa; --ink-soft:#b3a4c9; --line:#3a2d4d;
+  --accent:#bd97e6; --accent-strong:#d2b4f2; --accent-wash:#352746;
+  --hot:#ff7ab0; --ok:#5fd6c3; --done:#8d81a3;
+  --shadow:0 2px 12px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+  font-size:14px; line-height:1.5;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2.5px solid var(--accent-strong);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+
+/* ---------- 헤더 ---------- */
+.hd{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line)}
+.hd-in{display:flex;align-items:center;gap:11px;height:62px}
+.logo{width:42px;height:42px;border-radius:50%;flex:none;object-fit:cover;
+  background:var(--accent-wash);border:2px solid var(--accent)}
+.brand{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;font-size:21px;
+  margin:0;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.inquiry{flex:none;display:grid;place-items:center;text-align:center;
+  width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;
+  font-family:Jua,sans-serif;font-size:13px;line-height:1.15;text-decoration:none;
+  box-shadow:0 3px 9px rgba(140,90,200,.33)}
+.inquiry:hover{background:var(--accent-strong)}
+
+/* ---------- 필터 바 ---------- */
+.bar{position:sticky;top:62px;z-index:35;background:var(--bg);
+  border-bottom:1px solid var(--line);padding-top:10px}
+.bar-in{display:flex;gap:8px;align-items:center}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:7px;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
+  padding:0 14px;height:40px}
+.search svg{flex:none;opacity:.5}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;height:100%}
+.search input::placeholder{color:var(--ink-soft)}
+.selwrap{position:relative;flex:none}
+select#sort{appearance:none;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:999px;height:40px;padding:0 30px 0 14px;outline:none}
+.selwrap::after{content:"";position:absolute;right:13px;top:17px;pointer-events:none;
+  border:4px solid transparent;border-top-color:var(--ink-soft)}
+.fbtn{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 15px;
+  border-radius:999px;background:var(--surface);border:1.5px solid var(--line);font-weight:500}
+.fbtn[aria-expanded="true"],.fbtn.has{border-color:var(--accent);color:var(--accent-strong)}
+.fbtn .cnt{display:none;min-width:19px;height:19px;border-radius:999px;background:var(--accent);
+  color:#fff;font-size:11px;line-height:19px;text-align:center;padding:0 5px}
+.fbtn.has .cnt{display:inline-block}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:9px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips:empty{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:5px;height:28px;padding:0 6px 0 11px;
+  border-radius:999px;background:var(--accent-wash);color:var(--accent-strong);
+  font-size:12.5px;font-weight:500;white-space:nowrap}
+.chip b{font-weight:700}
+.chip button{font-size:15px;line-height:1;opacity:.6;padding:0 3px}
+.chip button:hover{opacity:1}
+.chip.clear{background:none;border:1.5px dashed var(--line);color:var(--ink-soft);padding:0 12px}
+
+/* ---------- 본문 ---------- */
+main{padding-top:14px}
+.meta{display:flex;justify-content:space-between;align-items:baseline;
+  color:var(--ink-soft);font-size:12.5px;margin-bottom:10px}
+.meta b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;padding-bottom:26px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:15px}}
+@media(min-width:880px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}}
+
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:9px 9px 11px;display:flex;flex-direction:column;gap:7px;text-align:left;
+  box-shadow:var(--shadow);transition:transform .14s,border-color .14s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card.sold{opacity:.62}
+.thumb{position:relative;border-radius:14px;overflow:hidden;background:var(--surface-2);
+  aspect-ratio:1/1.05}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.heart{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.88);display:grid;place-items:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.heart svg{width:17px;height:17px;fill:none;stroke:#9a8aad;stroke-width:2}
+.heart.on svg{fill:var(--hot);stroke:var(--hot)}
+.nm{font-weight:500;font-size:13.5px;line-height:1.35;word-break:keep-all}
+.prices{display:flex;flex-direction:column;gap:2px}
+.pr{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums}
+.pr .lb{font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:5px;letter-spacing:.02em}
+.pr.sell .lb{background:#fde8f1;color:#c62e68}
+.pr.buy  .lb{background:var(--accent-wash);color:var(--accent-strong)}
+:root[data-theme="dark"] .pr.sell .lb,
+:root:not([data-theme="light"]) .pr.sell .lb{background:#4a2338;color:#ff9cc3}
+.pr .v{font-size:15px;font-weight:700;color:var(--hot)}
+.pr.buy .v{color:var(--accent-strong)}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11px;padding:2.5px 8px;border-radius:999px;background:#fde9f3;color:#c0356f;font-weight:500}
+.tag.col{background:none;border:1.3px solid var(--line);color:var(--ink-soft);
+  display:flex;align-items:center;gap:4px}
+.tag.col i{width:8px;height:8px;border-radius:50%;border:1px solid rgba(0,0,0,.14);display:block}
+:root[data-theme="dark"] .tag,:root:not([data-theme="light"]) .tag{background:#45263a;color:#ffa8cd}
+.st{margin-top:auto;padding-top:2px;text-align:right;font-size:11.5px;font-weight:700;color:var(--ok)}
+.st.done{color:var(--done)}
+.empty{text-align:center;padding:64px 20px;color:var(--ink-soft)}
+.empty p{margin:0 0 4px;font-family:Jua,sans-serif;font-size:17px;color:var(--ink)}
+
+/* ---------- 하단 탭 ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  display:flex;gap:7px;justify-content:center}
+.tabs button{flex:1;max-width:170px;height:46px;border-radius:14px;font-weight:700;font-size:14px;
+  color:var(--ink-soft);background:var(--surface-2);display:flex;align-items:center;
+  justify-content:center;gap:6px}
+.tabs button.on{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(140,90,200,.3)}
+.tabs .n{font-size:11.5px;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+
+/* ---------- 필터 패널 ---------- */
+.scrim{position:fixed;inset:0;background:rgba(40,24,62,.42);z-index:50;opacity:0;
+  pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:60;background:var(--surface);display:flex;flex-direction:column;
+  left:0;right:0;bottom:0;max-height:84vh;border-radius:22px 22px 0 0;
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  box-shadow:0 -6px 30px rgba(60,35,100,.22)}
+.sheet.on{transform:translateY(0)}
+@media(min-width:880px){
+  .sheet{left:50%;right:auto;bottom:auto;top:118px;width:min(1000px,calc(100vw - 48px));
+    transform:translate(-50%,-10px);opacity:0;border-radius:20px;max-height:min(620px,72vh)}
+  .sheet.on{transform:translate(-50%,0);opacity:1}
+}
+.sh-hd{display:flex;align-items:center;gap:10px;padding:15px 18px 11px;border-bottom:1px solid var(--line)}
+.sh-hd h2{margin:0;font-family:Jua,sans-serif;font-weight:400;font-size:17px;flex:1}
+.sh-hd button{font-size:13px;color:var(--ink-soft);padding:6px 9px;border-radius:9px}
+.sh-hd .x{font-size:21px;line-height:1;color:var(--ink)}
+.sh-bd{overflow-y:auto;padding:4px 18px 18px;flex:1}
+@media(min-width:880px){.sh-bd{display:grid;grid-template-columns:150px 1fr;gap:0 26px;align-items:start}}
+.grp{padding:15px 0;border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0}
+@media(min-width:880px){.grp{border-bottom:0;border-top:1px solid var(--line)}
+  .grp:first-child,.grp:nth-child(2){border-top:0}}
+.grp h3{margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.03em}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:0;height:0}
+.opt span{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface-2);font-size:13px;
+  transition:background .12s,border-color .12s}
+.opt i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.16);display:block}
+.opt input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.opt input:focus-visible + span{outline:2.5px solid var(--accent-strong);outline-offset:2px}
+.opt:hover span{border-color:var(--accent)}
+.sh-ft{padding:11px 18px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sh-ft button{width:100%;height:46px;border-radius:14px;background:var(--accent);color:#fff;
+  font-weight:700;font-size:14.5px}
+
+/* ---------- 상세 모달 ---------- */
+.modal{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-48%);
+  width:min(420px,calc(100vw - 32px));max-height:88vh;overflow-y:auto;
+  background:var(--surface);border-radius:22px;padding:16px;opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;box-shadow:0 14px 48px rgba(50,28,88,.3)}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal .mimg{border-radius:16px;overflow:hidden;background:var(--surface-2);margin-bottom:13px}
+.modal .mimg img{width:100%;display:block}
+.modal h2{margin:0 0 9px;font-size:17px;font-family:Jua,sans-serif;font-weight:400;word-break:keep-all}
+.modal .mclose{position:absolute;top:12px;right:14px;width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.9);color:#4a3a5e;font-size:17px;line-height:1;
+  box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.modal .row{display:flex;gap:8px;align-items:center;margin:9px 0}
+.ask{display:block;width:100%;height:50px;border-radius:15px;background:var(--accent);color:#fff;
+  font-weight:700;font-size:15px;margin-top:14px;text-align:center;line-height:50px;text-decoration:none}
+.ask:hover{background:var(--accent-strong)}
+.hint{font-size:12px;color:var(--ink-soft);text-align:center;margin:8px 0 0}
+
+/* ---------- 토스트 ---------- */
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,14px);z-index:80;
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:13.5px;
+  font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  max-width:calc(100vw - 32px);text-align:center;line-height:1.45}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap hd-in">
+    <img class="logo" id="logo" alt="" src="images/logo.png"
+         onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23f0e3fb%22/%3E%3Cellipse cx=%2222%22 cy=%2220%22 rx=%228%22 ry=%2212%22 fill=%22%236b4a86%22/%3E%3Cellipse cx=%2242%22 cy=%2220%22 rx=%228%22 ry=%2212%22 fill=%22%236b4a86%22/%3E%3Ccircle cx=%2232%22 cy=%2238%22 r=%2216%22 fill=%22%237e4fb5%22/%3E%3Ccircle cx=%2226%22 cy=%2235%22 r=%223%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2238%22 cy=%2235%22 r=%223%22 fill=%22%23fff%22/%3E%3Cellipse cx=%2232%22 cy=%2243%22 rx=%224%22 ry=%223%22 fill=%22%23ffc0dd%22/%3E%3C/svg%3E'">
+    <h1 class="brand" id="brand">멍요네 PV 쇼핑몰</h1>
+    <a class="inquiry" id="inqTop" href="#" target="_blank" rel="noopener">문의<br>하기</a>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="bar-in">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="sr">검색어</span>
+        <input id="q" type="search" placeholder="검색어" autocomplete="off">
+      </label>
+      <div class="selwrap">
+        <label class="sr" for="sort">정렬</label>
+        <select id="sort">
+          <option value="new">기본 (최신순)</option>
+          <option value="low">가격 낮은 순</option>
+          <option value="high">가격 높은 순</option>
+        </select>
+      </div>
+      <button class="fbtn" id="filterBtn" aria-expanded="false" aria-controls="sheet">
+        필터<span class="cnt" id="fcnt">0</span>
+      </button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="meta">
+    <span id="count">불러오는 중…</span>
+    <span id="src"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden><p>조건에 맞는 아이템이 없어요</p><span>필터를 조금 풀어보세요</span></div>
+</main>
+
+<nav class="tabs" aria-label="목록 전환">
+  <button data-mode="sell" class="on" aria-pressed="true">판매 <span class="n" id="nSell"></span></button>
+  <button data-mode="buy" aria-pressed="false">구매 <span class="n" id="nBuy"></span></button>
+  <button data-mode="fav" aria-pressed="false">즐겨찾기 <span class="n" id="nFav"></span></button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="필터">
+  <div class="sh-hd">
+    <h2>필터</h2>
+    <button id="resetBtn">전체 해제</button>
+    <button class="x" id="closeSheet" aria-label="필터 닫기">✕</button>
+  </div>
+  <div class="sh-bd">
+    <div class="grp"><h3>상태</h3><div class="opts" id="gStatus"></div></div>
+    <div class="grp"><h3>카테고리</h3><div class="opts" id="gCat"></div></div>
+    <div class="grp"><h3>디자인</h3><div class="opts" id="gDesign"></div></div>
+    <div class="grp"><h3>컬러</h3><div class="opts" id="gColor"></div></div>
+  </div>
+  <div class="sh-ft"><button id="applyBtn">결과 보기</button></div>
+</aside>
+
+<div class="scrim" id="mscrim"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+var CFG = Object.assign({SHEET_CSV_URL:"",KAKAO_OPENCHAT:"#",SHOP_NAME:"멍요네 PV 쇼핑몰",IMAGE_BASE:"images/"}, window.SHOP_CONFIG||{});
+document.getElementById('brand').textContent = CFG.SHOP_NAME;
+document.title = CFG.SHOP_NAME;
+document.getElementById('inqTop').href = CFG.KAKAO_OPENCHAT;
+
+/* 카테고리 고정 순서 */
+var CATS = ["코스튬","머리","눈","입","모자","페이스웨어","핸드헬드","꼬리","날개","얼굴장식","데코","다리장식","스카프","망토","비지"];
+var COLOR_HEX = {"검정":"#2b2b2b","블랙":"#2b2b2b","흰색":"#ffffff","화이트":"#ffffff","빨강":"#e0403f","레드":"#e0403f",
+ "분홍":"#f48fb1","핑크":"#f48fb1","노랑":"#f2c327","옐로우":"#f2c327","주황":"#ef8a3c","오렌지":"#ef8a3c",
+ "초록":"#4caf7d","그린":"#4caf7d","민트":"#68cfbc","파랑":"#4a86e8","블루":"#4a86e8","하늘":"#74c0e8",
+ "남색":"#35418a","보라":"#9b6fd4","퍼플":"#9b6fd4","갈색":"#8d6346","브라운":"#8d6346","베이지":"#e3d2b4",
+ "회색":"#9e9e9e","그레이":"#9e9e9e","은색":"#c9ced6","실버":"#c9ced6","금색":"#dcae46","골드":"#dcae46","무지개":"#d58ad0"};
+
+/* ---------- 상태 ---------- */
+var ITEMS=[], MODE='sell', FAV=loadFav();
+var F={status:'전체', cat:new Set(), design:new Set(), color:new Set(), q:'', sort:'new'};
+
+function loadFav(){ try{ return new Set(JSON.parse(localStorage.getItem('myo_fav')||'[]')); }catch(e){ return new Set(); } }
+function saveFav(){ try{ localStorage.setItem('myo_fav', JSON.stringify([].concat(Array.from(FAV)))); }catch(e){} }
+
+/* ---------- CSV 파서 ---------- */
+function parseCSV(text){
+  text = text.replace(/^﻿/,'');
+  var rows=[],row=[],cell='',q=false,i=0;
+  while(i<text.length){
+    var c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; }
+      else cell+=c;
+    }else{
+      if(c==='"') q=true;
+      else if(c===','){ row.push(cell); cell=''; }
+      else if(c==='\n'){ row.push(cell); rows.push(row); row=[]; cell=''; }
+      else if(c!=='\r') cell+=c;
+    }
+    i++;
+  }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  if(!rows.length) return [];
+  var head=rows[0].map(function(h){return h.trim();});
+  return rows.slice(1).filter(function(r){return r.some(function(v){return String(v).trim()!=='';});})
+    .map(function(r){ var o={}; head.forEach(function(h,k){ o[h]=(r[k]||'').trim(); }); return o; });
+}
+
+function splitTags(s){ return (s||'').split(/[,、/|]+/).map(function(t){return t.trim();}).filter(Boolean); }
+function num(s){ var m=String(s||'').match(/[\d]+(\.[\d]+)?/); return m?parseFloat(m[0]):null; }
+
+function normalize(r, idx){
+  var name = r['아이템명']||r['이름']||r['상품명']||'';
+  if(!name) return null;
+  if((r['노출']||'Y').toUpperCase()==='N') return null;
+  var img = r['이미지']||r['이미지파일']||'';
+  return {
+    id: (r['코드']||name)+'#'+idx,
+    name: name,
+    img: /^(https?:|data:)/.test(img) ? img : (img ? CFG.IMAGE_BASE+img : ''),
+    cat: (r['카테고리']||'').trim(),
+    type: /구매|삽|사요/.test(r['구분']||'') ? 'buy' : 'sell',
+    price: (r['금액']||r['가격']||'').trim(),
+    design: splitTags(r['디자인']),
+    color: splitTags(r['컬러']||r['색상']),
+    status: (r['상태']||'판매중').trim(),
+    order: idx
+  };
+}
+function isDone(it){ return /완료|품절|종료/.test(it.status); }
+
+/* ---------- 데이터 로드 ---------- */
+var CKEY='myo_csv_v1';
+function boot(){
+  if(!CFG.SHEET_CSV_URL){ apply(SAMPLE.map(normalize).filter(Boolean), '샘플 데이터'); return; }
+  /* 지난번에 받아둔 시트가 있으면 먼저 그려서 바로 보이게 하고, 뒤에서 최신본을 받아 교체 */
+  var cached=null; try{ cached=localStorage.getItem(CKEY); }catch(e){}
+  if(cached){ apply(parseCSV(cached).map(normalize).filter(Boolean), ''); }
+  fetch(CFG.SHEET_CSV_URL, {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(t){
+      if(t===cached) return;
+      try{ localStorage.setItem(CKEY,t); }catch(e){}
+      apply(parseCSV(t).map(normalize).filter(Boolean), '');
+    })
+    .catch(function(){
+      if(!cached) apply(SAMPLE.map(normalize).filter(Boolean), '시트를 못 읽어서 샘플을 표시 중');
+    });
+}
+function apply(list, note){
+  ITEMS = list;
+  document.getElementById('src').textContent = note;
+  buildFilters(); render();
+}
+
+/* ---------- 필터 UI ---------- */
+function uniq(key){
+  var s=new Set(); ITEMS.forEach(function(it){ it[key].forEach(function(v){ s.add(v); }); });
+  return Array.from(s).sort(function(a,b){return a.localeCompare(b,'ko');});
+}
+function optHTML(group,val,checked,dot){
+  var t=group==='status'?'radio':'checkbox';
+  return '<label class="opt"><input type="'+t+'" name="'+group+'" value="'+esc(val)+'"'+(checked?' checked':'')+
+    '><span>'+(dot?'<i style="background:'+dot+'"></i>':'')+esc(val)+'</span></label>';
+}
+function buildFilters(){
+  var ORD=['판매중','판매완료','구매중','구매완료'];
+  var pool = ITEMS.filter(function(i){ return MODE==='fav' || i.type===MODE; });
+  var statuses=['전체'].concat(Array.from(new Set(pool.map(function(i){return i.status;})))
+    .sort(function(a,b){ var x=ORD.indexOf(a),y=ORD.indexOf(b);
+      if(x<0&&y<0) return a.localeCompare(b,'ko'); if(x<0) return 1; if(y<0) return -1; return x-y; }));
+  document.getElementById('gStatus').innerHTML = statuses.map(function(s){return optHTML('status',s,F.status===s,null);}).join('');
+  var present = new Set(ITEMS.map(function(i){return i.cat;}));
+  var cats = CATS.filter(function(c){return present.has(c);})
+    .concat(Array.from(present).filter(function(c){return c && CATS.indexOf(c)<0;}));
+  document.getElementById('gCat').innerHTML = cats.map(function(c){return optHTML('cat',c,F.cat.has(c),null);}).join('');
+  document.getElementById('gDesign').innerHTML = uniq('design').map(function(d){return optHTML('design',d,F.design.has(d),null);}).join('')||'<span style="color:var(--ink-soft);font-size:12.5px">아직 없음</span>';
+  document.getElementById('gColor').innerHTML = uniq('color').map(function(c){return optHTML('color',c,F.color.has(c),COLOR_HEX[c]||'#d9cde8');}).join('')||'<span style="color:var(--ink-soft);font-size:12.5px">아직 없음</span>';
+}
+document.getElementById('sheet').addEventListener('change', function(e){
+  var el=e.target; if(el.tagName!=='INPUT') return;
+  var g=el.name, v=el.value;
+  if(g==='status'){ F.status=v; }
+  else { el.checked ? F[g].add(v) : F[g].delete(v); }
+  render();
+});
+
+/* ---------- 필터링 ---------- */
+function visible(){
+  var q=F.q.trim().toLowerCase();
+  return ITEMS.filter(function(it){
+    if(MODE==='sell' && it.type!=='sell') return false;
+    if(MODE==='buy'  && it.type!=='buy')  return false;
+    if(MODE==='fav'  && !FAV.has(it.id)) return false;
+    if(F.status!=='전체' && it.status!==F.status) return false;
+    if(F.cat.size && !F.cat.has(it.cat)) return false;
+    if(F.design.size && !it.design.some(function(d){return F.design.has(d);})) return false;
+    if(F.color.size && !it.color.some(function(c){return F.color.has(c);})) return false;
+    if(q && it.name.toLowerCase().indexOf(q)<0) return false;
+    return true;
+  }).sort(function(a,b){
+    if(F.sort==='new') return b.order-a.order;
+    var pa=num(a.price), pb=num(b.price);
+    if(pa===null && pb===null) return b.order-a.order;
+    if(pa===null) return 1;           /* 가격 없는 항목은 항상 맨 뒤 */
+    if(pb===null) return -1;
+    return F.sort==='low' ? pa-pb : pb-pa;
+  });
+}
+
+/* ---------- 렌더 ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var HEART='<svg viewBox="0 0 24 24"><path d="M12 20.4 4.3 13a4.8 4.8 0 1 1 7.7-5.6A4.8 4.8 0 1 1 19.7 13Z"/></svg>';
+
+function priceRows(it, forceLabel){
+  var lb = (forceLabel || MODE==='fav') ? '<span class="lb">'+(it.type==='buy'?'삽니다':'팝니다')+'</span>' : '';
+  var v = it.price ? '<span class="v">'+esc(it.price)+'</span>'
+                   : '<span class="v" style="color:var(--ink-soft);font-size:13px">가격 문의</span>';
+  return '<div class="pr '+it.type+'">'+lb+v+'</div>';
+}
+function tagsHTML(it){
+  return it.design.map(function(d){return '<span class="tag">#'+esc(d)+'</span>';}).join('')
+    + it.color.map(function(c){return '<span class="tag col"><i style="background:'+(COLOR_HEX[c]||'#d9cde8')+'"></i>'+esc(c)+'</span>';}).join('');
+}
+function imgHTML(it,alt){
+  if(!it.img) return '<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--ink-soft);font-size:11px">이미지 없음</div>';
+  return '<img src="'+esc(it.img)+'" alt="'+esc(alt||it.name)+'" loading="lazy">';
+}
+function render(){
+  var list=visible(), g=document.getElementById('grid');
+  g.innerHTML = list.map(function(it){
+    return '<button class="card'+(isDone(it)?' sold':'')+'" data-id="'+esc(it.id)+'">'+
+      '<div class="thumb">'+imgHTML(it)+
+        '<span class="heart'+(FAV.has(it.id)?' on':'')+'" data-fav="'+esc(it.id)+'" role="button" tabindex="0" aria-label="즐겨찾기">'+HEART+'</span>'+
+      '</div>'+
+      '<div class="nm">'+esc(it.name)+'</div>'+
+      '<div class="prices">'+priceRows(it)+'</div>'+
+      '<div class="tags">'+tagsHTML(it)+'</div>'+
+      '<div class="st'+(isDone(it)?' done':'')+'">'+esc(it.status)+'</div>'+
+    '</button>';
+  }).join('');
+  document.getElementById('empty').hidden = list.length>0;
+  document.getElementById('count').innerHTML = '총 <b>'+list.length+'</b>개';
+  document.getElementById('nSell').textContent = ITEMS.filter(function(i){return i.type==='sell';}).length;
+  document.getElementById('nBuy').textContent  = ITEMS.filter(function(i){return i.type==='buy';}).length;
+  document.getElementById('nFav').textContent  = FAV.size;
+  renderChips();
+}
+function renderChips(){
+  var c=document.getElementById('chips'), h='';
+  if(F.status!=='전체') h+=chip('status',F.status,'상태');
+  ['cat','design','color'].forEach(function(g){ F[g].forEach(function(v){ h+=chip(g,v,null); }); });
+  if(h) h+='<button class="chip clear" id="chipClear">전체 해제</button>';
+  c.innerHTML=h;
+  var n=(F.status!=='전체'?1:0)+F.cat.size+F.design.size+F.color.size;
+  var fb=document.getElementById('filterBtn');
+  fb.classList.toggle('has',n>0); document.getElementById('fcnt').textContent=n;
+}
+function chip(g,v,label){
+  return '<span class="chip">'+(label?'<b>'+label+'</b> ':'')+esc(v)+
+    '<button data-rm="'+g+'" data-v="'+esc(v)+'" aria-label="'+esc(v)+' 해제">✕</button></span>';
+}
+document.getElementById('chips').addEventListener('click', function(e){
+  if(e.target.id==='chipClear'){ resetAll(); return; }
+  var b=e.target.closest('[data-rm]'); if(!b) return;
+  var g=b.dataset.rm; if(g==='status') F.status='전체'; else F[g].delete(b.dataset.v);
+  buildFilters(); render();
+});
+function resetAll(){ F.status='전체'; F.cat.clear(); F.design.clear(); F.color.clear(); buildFilters(); render(); }
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+/* ---------- 카드 상호작용 ---------- */
+document.getElementById('grid').addEventListener('click', function(e){
+  var fav=e.target.closest('[data-fav]');
+  if(fav){ e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
+  var card=e.target.closest('.card'); if(card) openModal(card.dataset.id);
+});
+document.getElementById('grid').addEventListener('keydown', function(e){
+  var fav=e.target.closest('[data-fav]');
+  if(fav && (e.key===' '||e.key==='Enter')){ e.preventDefault(); e.stopPropagation(); toggleFav(fav.dataset.fav); }
+});
+function toggleFav(id){
+  FAV.has(id) ? FAV.delete(id) : FAV.add(id);
+  saveFav(); render();
+}
+
+/* ---------- 상세 + 문의 ---------- */
+var mScrim=document.getElementById('mscrim'), modal=document.getElementById('modal');
+function openModal(id){
+  var it=ITEMS.filter(function(i){return i.id===id;})[0]; if(!it) return;
+  modal.innerHTML =
+    '<button class="mclose" id="mClose" aria-label="닫기">✕</button>'+
+    '<div class="mimg">'+imgHTML(it)+'</div>'+
+    '<h2 id="mTitle">'+esc(it.name)+'</h2>'+
+    '<div class="prices">'+priceRows(it,true)+'</div>'+
+    '<div class="row"><span class="tag col" style="border-color:var(--accent);color:var(--accent-strong)">'+esc(it.cat||'미분류')+'</span>'+
+      '<span class="st'+(isDone(it)?' done':'')+'" style="margin:0">'+esc(it.status)+'</span></div>'+
+    '<div class="tags">'+tagsHTML(it)+'</div>'+
+    '<a class="ask" id="askBtn" href="'+esc(CFG.KAKAO_OPENCHAT)+'" target="_blank" rel="noopener">아이템 정보 복사하고 문의하기</a>'+
+    '<p class="hint">버튼을 누르면 아이템 정보가 복사됩니다.<br>오픈채팅 창에 그대로 붙여넣기 해주세요.</p>';
+  modal.classList.add('on'); mScrim.classList.add('on');
+  document.getElementById('mClose').onclick=closeModal;
+  document.getElementById('askBtn').addEventListener('click', function(){
+    var lines=['['+CFG.SHOP_NAME+'] 문의','아이템: '+it.name];
+    if(it.cat) lines.push('카테고리: '+it.cat);
+    lines.push((it.type==='buy'?'구매 희망가: ':'판매가: ')+(it.price||'문의'));
+    lines.push('상태: '+it.status);
+    copy(lines.join('\n'));
+  });
+}
+function closeModal(){ modal.classList.remove('on'); mScrim.classList.remove('on'); }
+mScrim.addEventListener('click', closeModal);
+
+function copy(text){
+  var done=function(){ toast('아이템 정보를 복사했어요.\n오픈채팅 창에 붙여넣기 해주세요!'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea'); ta.value=text;
+      ta.style.cssText='position:fixed;top:-900px'; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+    }catch(e){ toast('복사가 안 됐어요. 아이템 이름을 직접 적어주세요.'); }
+  }
+}
+var tTimer; function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(tTimer); tTimer=setTimeout(function(){ t.classList.remove('on'); },3200);
+}
+
+/* ---------- 탭 / 시트 / 검색 ---------- */
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){ x.classList.remove('on'); x.setAttribute('aria-pressed','false'); });
+    b.classList.add('on'); b.setAttribute('aria-pressed','true');
+    MODE=b.dataset.mode;
+    var ok=ITEMS.some(function(i){ return (MODE==='fav'||i.type===MODE) && i.status===F.status; });
+    if(!ok) F.status='전체';
+    buildFilters(); render(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+var sheet=document.getElementById('sheet'), scrim=document.getElementById('scrim'), fbtn=document.getElementById('filterBtn');
+function openSheet(){ sheet.classList.add('on'); scrim.classList.add('on'); fbtn.setAttribute('aria-expanded','true'); }
+function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'); fbtn.setAttribute('aria-expanded','false'); }
+fbtn.addEventListener('click', function(){ sheet.classList.contains('on')?closeSheet():openSheet(); });
+scrim.addEventListener('click', closeSheet);
+document.getElementById('closeSheet').addEventListener('click', closeSheet);
+document.getElementById('applyBtn').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeSheet(); closeModal(); } });
+
+var qt; document.getElementById('q').addEventListener('input', function(e){
+  clearTimeout(qt); var v=e.target.value; qt=setTimeout(function(){ F.q=v; render(); },160);
+});
+document.getElementById('sort').addEventListener('change', function(e){ F.sort=e.target.value; render(); });
+
+/* ---------- 샘플 데이터 (시트 연결 전 미리보기용) ---------- */
+var SAMPLE = SAMPLE_ROWS();
+boot();
+
+function SAMPLE_ROWS(){
+  var R='data:image/jpeg;base64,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';
+  function ph(bg,body,label){
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 210">'+
+      '<rect width="200" height="210" fill="'+bg+'"/>'+
+      '<circle cx="100" cy="110" r="68" fill="#ffffff"/>'+
+      '<circle cx="100" cy="110" r="74" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="5 7" opacity=".85"/>'+
+      body+
+      '<text x="100" y="22" text-anchor="middle" font-size="14" font-family="sans-serif" fill="#ffffff" opacity=".95">'+label+'</text>'+
+      '</svg>';
+    return 'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+  }
+  var blob=function(c){return '<ellipse cx="100" cy="118" rx="34" ry="30" fill="'+c+'"/><ellipse cx="86" cy="80" rx="10" ry="20" fill="'+c+'"/><ellipse cx="114" cy="80" rx="10" ry="20" fill="'+c+'"/>';};
+  var star=function(c){return '<path d="M100 72l11 26 28 2-21 18 7 27-25-15-25 15 7-27-21-18 28-2z" fill="'+c+'"/>';};
+  var wing=function(c){return '<path d="M100 115c-28-34-52-26-52-4 0 20 26 30 52 22 26 8 52-2 52-22 0-22-24-30-52 4z" fill="'+c+'"/>';};
+  return [
+   {'이미지':R,'아이템명':'작은 흑토끼 비지 상자','카테고리':'비지','구분':'판매','금액':'0.2','디자인':'큐티','컬러':'검정','상태':'판매중'},
+   {'이미지':ph('#cfa8e8',star('#f6d365'),'반짝 별 머리핀'),'아이템명':'반짝이는 별 머리핀','카테고리':'머리','구분':'판매','금액':'1.0','디자인':'큐티, 판타지','컬러':'노랑','상태':'판매중'},
+   {'이미지':ph('#9fd8e8',wing('#eaf4ff'),'천사 날개'),'아이템명':'하얀 천사 날개','카테고리':'날개','구분':'판매','금액':'3.5','디자인':'판타지','컬러':'흰색','상태':'판매중'},
+   {'이미지':ph('#f3a9c4',blob('#e0403f'),'루비 꼬리'),'아이템명':'루비 여우 꼬리','카테고리':'꼬리','구분':'구매','금액':'2.0~','디자인':'섹시, 판타지','컬러':'빨강','상태':'구매중'},
+   {'이미지':ph('#b7e3c4',star('#4caf7d'),'클로버 모자'),'아이템명':'네잎클로버 밀짚모자','카테고리':'모자','구분':'판매','금액':'0.5','디자인':'바캉스','컬러':'초록','상태':'판매완료'},
+   {'이미지':ph('#d6b9f0',blob('#9b6fd4'),'보라 망토'),'아이템명':'마법사 보라 망토','카테고리':'망토','구분':'판매','금액':'4.2','디자인':'판타지','컬러':'보라','상태':'판매중'},
+   {'이미지':ph('#f6c99a',star('#ef8a3c'),'단풍 스카프'),'아이템명':'가을 단풍 스카프','카테고리':'스카프','구분':'판매','금액':'0.8','디자인':'가을','컬러':'주황, 갈색','상태':'판매중'},
+   {'이미지':ph('#aac4f2',blob('#4a86e8'),'파도 데코'),'아이템명':'출렁 파도 데코','카테고리':'데코','구분':'구매','금액':'0.1~','디자인':'바캉스','컬러':'파랑, 하늘','상태':'구매중'},
+   {'이미지':ph('#f0b9d2',blob('#f48fb1'),'하트 눈'),'아이템명':'두근두근 하트 눈','카테고리':'눈','구분':'판매','금액':'1.6','디자인':'큐티, 섹시','컬러':'분홍','상태':'판매중'},
+   {'이미지':ph('#c5c9d6',star('#c9ced6'),'은빛 다리장식'),'아이템명':'은빛 체인 다리장식','카테고리':'다리장식','구분':'판매','금액':'','디자인':'섹시','컬러':'은색','상태':'판매중'},
+   {'이미지':ph('#e8c9a0',blob('#8d6346'),'곰돌이 핸드헬드'),'아이템명':'낡은 곰돌이 인형','카테고리':'핸드헬드','구분':'구매','금액':'0.4~','디자인':'큐티','컬러':'갈색','상태':'구매완료'},
+   {'이미지':ph('#b9e8e0',star('#68cfbc'),'민트 얼굴장식'),'아이템명':'민트 물방울 얼굴장식','카테고리':'얼굴장식','구분':'판매','금액':'2.1','디자인':'바캉스, 큐티','컬러':'민트','상태':'판매중'}
+  ];
+}
+})();
+</script>
+</body>
+</html>
