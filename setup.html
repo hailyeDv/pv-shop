@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쇼핑몰 설정</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 세로 1열 폼. 입력 → 연결 테스트 → config.js 생성 → 깃허브에 붙여넣기 */
+:root{
+  --bg:#f7f2fd;--surface:#fff;--surface-2:#fbf8ff;--ink:#3b2a52;--ink-soft:#827597;
+  --line:#ece3f7;--accent:#a97fd6;--accent-strong:#7e4fb5;--accent-wash:#f3ebfd;
+  --ok:#2fa897;--ok-wash:#e4f7f3;--warn:#c97b16;--warn-wash:#fdf2e0;--bad:#d9436d;--bad-wash:#fdeaf0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1526;--surface:#261c33;--surface-2:#2d2240;--ink:#f0e8fa;--ink-soft:#b3a4c9;
+  --line:#3a2d4d;--accent:#bd97e6;--accent-strong:#d2b4f2;--accent-wash:#352746;
+  --ok:#5fd6c3;--ok-wash:#1e3b38;--warn:#e8a957;--warn-wash:#3d3018;--bad:#ff7ab0;--bad-wash:#3e1f2c;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#1c1526;--surface:#261c33;--surface-2:#2d2240;--ink:#f0e8fa;
+  --ink-soft:#b3a4c9;--line:#3a2d4d;--accent:#bd97e6;--accent-strong:#d2b4f2;--accent-wash:#352746;
+  --ok:#5fd6c3;--ok-wash:#1e3b38;--warn:#e8a957;--warn-wash:#3d3018;--bad:#ff7ab0;--bad-wash:#3e1f2c;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",sans-serif;font-size:14px;line-height:1.6}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+a{color:var(--accent-strong)}
+:focus-visible{outline:2.5px solid var(--accent-strong);outline-offset:2px;border-radius:8px}
+.wrap{max-width:720px;margin:0 auto;padding:26px 16px 70px}
+h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
+.lead{color:var(--ink-soft);margin:0 0 22px;font-size:13.5px}
+.step{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.step h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:9px}
+.step h2 .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12.5px;display:grid;place-items:center;font-weight:700}
+.step .sub{color:var(--ink-soft);font-size:12.5px;margin:0 0 13px;padding-left:33px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}
+.fld input{width:100%;height:42px;padding:0 13px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface-2);outline:none}
+.fld input:focus{border-color:var(--accent)}
+.fld .tip{font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+.btn{padding:11px 19px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:13.5px}
+.btn:hover{background:var(--accent-strong)}
+.btn.ghost{background:var(--surface-2);color:var(--ink-soft);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-strong)}
+.btn:disabled{opacity:.5;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:13px;display:none}
+.msg.on{display:block}
+.msg.ok{background:var(--ok-wash);color:var(--ok)}
+.msg.warn{background:var(--warn-wash);color:var(--warn)}
+.msg.bad{background:var(--bad-wash);color:var(--bad)}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.msg b{font-weight:700}
+textarea{width:100%;min-height:200px;padding:13px;border-radius:13px;border:1.5px solid var(--line);
+  background:var(--surface-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  line-height:1.65;outline:none;resize:vertical;white-space:pre}
+textarea:focus{border-color:var(--accent)}
+.note{background:var(--accent-wash);border-radius:13px;padding:12px 15px;font-size:12.5px;margin-top:12px}
+.note b{color:var(--accent-strong)}
+.note ol{margin:6px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:40;background:var(--ink);
+  color:var(--bg);padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:500;opacity:0;
+  pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>쇼핑몰 설정</h1>
+  <p class="lead">이 저장소를 복사해 간 사람도 여기서 <b>자기 구글시트</b>를 연결할 수 있습니다.
+    입력하고 → 테스트하고 → 나온 내용을 <code>config.js</code>에 붙여넣으면 끝입니다.</p>
+
+  <div class="step">
+    <h2><span class="no">1</span>구글시트 주소</h2>
+    <p class="sub">시트에서 <b>파일 → 공유 → 웹에 게시 → 쉼표로 구분된 값(.csv) → 게시</b> 하고 나온 주소</p>
+    <div class="fld">
+      <label for="sheet">시트 CSV 주소</label>
+      <input id="sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?output=csv" spellcheck="false">
+      <p class="tip">주소에 <b>/pub</b> 과 <b>output=csv</b> 가 들어 있어야 합니다.</p>
+    </div>
+    <div class="acts">
+      <button class="btn" id="testBtn">연결 테스트</button>
+      <span class="tip" id="testTip"></span>
+    </div>
+    <div class="msg" id="testMsg"></div>
+  </div>
+
+  <div class="step">
+    <h2><span class="no">2</span>가게 정보</h2>
+    <p class="sub">헤더에 보일 이름과, 문의하기 버튼이 열 카카오톡 오픈채팅 주소</p>
+    <div class="fld">
+      <label for="name">사이트 이름</label>
+      <input id="name" value="멍요네 PV 쇼핑몰">
+    </div>
+    <div class="fld">
+      <label for="kakao">카카오톡 오픈채팅 주소</label>
+      <input id="kakao" type="url" placeholder="https://open.kakao.com/o/..." spellcheck="false">
+    </div>
+  </div>
+
+  <div class="step">
+    <h2><span class="no">3</span>config.js 에 붙여넣기</h2>
+    <p class="sub" id="repoSub">아래 내용을 통째로 복사해서 저장소의 config.js 를 덮어쓰고 커밋하면 적용됩니다.</p>
+    <textarea id="out" readonly spellcheck="false"></textarea>
+    <div class="acts" style="margin-top:11px">
+      <button class="btn" id="copyBtn">전체 복사</button>
+      <a class="btn ghost" id="editLink" href="#" target="_blank" rel="noopener">GitHub에서 config.js 열기</a>
+    </div>
+    <div class="note">
+      <b>깃허브에서 하는 법</b>
+      <ol>
+        <li><b>GitHub에서 config.js 열기</b> 를 누릅니다 (편집 화면이 바로 열립니다).</li>
+        <li>안에 있던 내용을 <b>전부 지우고</b> 복사한 내용을 붙여넣습니다.</li>
+        <li>오른쪽 위 <b>Commit changes</b> → 1~2분 뒤 사이트에 반영됩니다.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var NEED=['이미지','아이템명','카테고리','구분','금액','디자인','컬러','상태','노출'];
+var $=function(id){return document.getElementById(id);};
+var tT; function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},2600);}
+
+/* 현재 주소에서 깃허브 계정/저장소 알아내기 */
+var owner='', repo='';
+(function(){
+  var h=location.hostname, segs=location.pathname.split('/').filter(Boolean);
+  if(/\.github\.io$/i.test(h)){
+    owner=h.replace(/\.github\.io$/i,'');
+    repo=(segs.length && !/\.html?$/i.test(segs[0])) ? segs[0] : h;
+  }
+})();
+if(owner){
+  $('repoSub').innerHTML='이 사이트는 <b>'+owner+'/'+repo+'</b> 저장소에서 돌아갑니다. '+
+    '아래 내용으로 그 저장소의 config.js 를 덮어쓰면 적용됩니다.';
+  $('editLink').href='https://github.com/'+owner+'/'+repo+'/edit/main/config.js';
+}else{
+  $('editLink').style.display='none';
+  $('repoSub').textContent='아래 내용을 복사해서 저장소의 config.js 를 덮어쓰고 커밋하면 적용됩니다.';
+}
+
+/* config.js 본문 만들기 */
+function build(){
+  var q=function(s){return JSON.stringify(String(s||''));};
+  return '/* ===================================================================\n'+
+    '   '+($('name').value||'PV 쇼핑몰')+' - 설정 파일\n'+
+    '   setup.html 에서 만든 내용입니다. 이 파일만 바꾸면 사이트가 바뀝니다.\n'+
+    '   =================================================================== */\n'+
+    'window.SHOP_CONFIG = {\n\n'+
+    '  // 1) 구글시트 "웹에 게시 > CSV" 주소. 비워두면 샘플 상품이 보입니다.\n'+
+    '  SHEET_CSV_URL: '+q($('sheet').value.trim())+',\n\n'+
+    '  // 2) 카카오톡 오픈채팅 주소\n'+
+    '  KAKAO_OPENCHAT: '+q($('kakao').value.trim())+',\n\n'+
+    '  // 3) 사이트 이름 (헤더에 표시)\n'+
+    '  SHOP_NAME: '+q($('name').value.trim())+',\n\n'+
+    '  // 4) 상품 이미지가 들어있는 폴더\n'+
+    '  IMAGE_BASE: "images/"\n'+
+    '};\n';
+}
+function refresh(){ $('out').value=build(); }
+['sheet','name','kakao'].forEach(function(id){ $(id).addEventListener('input',refresh); });
+
+/* 아주 작은 CSV 파서 (머리글 확인용) */
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  var rows=[],row=[],cell='',q=false,i=0;
+  while(i<text.length){var c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(cell);cell='';}
+      else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}
+      else if(c!=='\r')cell+=c; }
+    i++;}
+  if(cell!==''||row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+function show(kind,html){ var m=$('testMsg'); m.className='msg on '+kind; m.innerHTML=html; }
+
+$('testBtn').addEventListener('click',function(){
+  var url=$('sheet').value.trim();
+  if(!url){ show('bad','시트 주소를 먼저 넣어주세요.'); return; }
+  if(/\/edit/.test(url) || url.indexOf('output=csv')<0){
+    show('warn','<b>웹에 게시 주소가 아닌 것 같습니다.</b>'+
+      '<ul><li>시트에서 <b>파일 → 공유 → 웹에 게시</b></li>'+
+      '<li><b>전체 문서</b> + <b>쉼표로 구분된 값(.csv)</b> 선택 → <b>게시</b></li>'+
+      '<li>거기서 나온 주소를 붙여넣어 주세요 (<b>/pub</b> 과 <b>output=csv</b> 가 들어있습니다)</li></ul>');
+    return;
+  }
+  var btn=this; btn.disabled=true; $('testTip').textContent='불러오는 중…';
+  fetch(url,{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(function(t){
+      var rows=parseCSV(t);
+      if(!rows.length){ show('bad','시트는 읽었는데 <b>내용이 비어 있습니다.</b>'); return; }
+      var head=rows[0].map(function(h){return h.trim();});
+      var miss=NEED.filter(function(n){return head.indexOf(n)<0;});
+      var body=rows.slice(1).filter(function(r){return r.some(function(v){return String(v).trim()!=='';});});
+      var ci=function(n){return head.indexOf(n);};
+      var sell=0,buy=0,noimg=0;
+      body.forEach(function(r){
+        var t2=(r[ci('구분')]||'').trim();
+        if(/구매/.test(t2)) buy++; else sell++;
+        if(ci('이미지')<0 || !String(r[ci('이미지')]||'').trim()) noimg++;
+      });
+      var h='<b>연결 성공.</b> 상품 '+body.length+'건을 읽었습니다.<ul>'+
+        '<li>판매 '+sell+'건 · 구매 '+buy+'건</li>'+
+        (noimg?'<li>이미지가 비어 있는 줄 '+noimg+'건</li>':'')+'</ul>';
+      if(miss.length){
+        show('warn',h+'<b>머리글이 빠졌습니다 : '+miss.join(', ')+'</b><br>'+
+          '시트 첫 줄에 이 이름들을 그대로 적어주세요.');
+      } else show('ok',h+'머리글 9개 모두 정상입니다. 바로 쓰시면 됩니다.');
+    })
+    .catch(function(e){
+      show('bad','<b>시트를 읽지 못했습니다.</b> ('+e.message+')<ul>'+
+        '<li><b>웹에 게시</b>가 되어 있는지 확인해 주세요. 공유 설정만으로는 안 됩니다.</li>'+
+        '<li>주소를 브라우저 새 탭에 붙여넣었을 때 CSV 파일이 내려받아지면 정상입니다.</li></ul>');
+    })
+    .then(function(){ btn.disabled=false; $('testTip').textContent=''; });
+});
+
+$('copyBtn').addEventListener('click',function(){
+  var v=$('out').value;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(v).then(function(){toast('복사했습니다. config.js 에 붙여넣으세요.');},fb);
+  } else fb();
+  function fb(){ $('out').removeAttribute('readonly'); $('out').select();
+    try{ document.execCommand('copy'); toast('복사했습니다.'); }catch(e){ toast('직접 전체 선택해서 복사해 주세요.'); }
+    $('out').setAttribute('readonly','readonly'); }
+});
+
+/* 지금 사이트에 들어 있는 설정을 미리 채워둠 */
+var s=document.createElement('script'); s.src='config.js';
+s.onload=function(){ var c=window.SHOP_CONFIG||{};
+  if(c.SHEET_CSV_URL) $('sheet').value=c.SHEET_CSV_URL;
+  if(c.KAKAO_OPENCHAT) $('kakao').value=c.KAKAO_OPENCHAT;
+  if(c.SHOP_NAME) $('name').value=c.SHOP_NAME;
+  refresh(); };
+s.onerror=refresh;
+document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -137,6 +137,11 @@ main{padding-top:14px}
 :root[data-theme="dark"] .tag,:root:not([data-theme="light"]) .tag{background:#45263a;color:#ffa8cd}
 .st{margin-top:auto;padding-top:2px;text-align:right;font-size:11.5px;font-weight:700;color:var(--ok)}
 .st.done{color:var(--done)}
+.setup-bar{display:block;background:var(--accent-wash);color:var(--accent-strong);
+  border:1.5px solid var(--accent);border-radius:14px;padding:12px 15px;margin-bottom:13px;
+  font-size:13px;text-decoration:none;line-height:1.5}
+.setup-bar:hover{background:var(--accent);color:#fff}
+.setup-bar b{display:block}
 .empty{text-align:center;padding:64px 20px;color:var(--ink-soft)}
 .empty p{margin:0 0 4px;font-family:Jua,sans-serif;font-size:17px;color:var(--ink)}
 
@@ -253,6 +258,9 @@ main{padding-top:14px}
 </div>
 
 <main class="wrap">
+  <a class="setup-bar" id="setupBar" href="setup.html" hidden>
+    <b>아직 구글시트가 연결되지 않았어요.</b> 지금은 샘플 상품을 보는 중입니다. 눌러서 연결하기 →
+  </a>
   <div class="meta">
     <span id="count">불러오는 중…</span>
     <span id="src"></span>
@@ -361,7 +369,10 @@ function isDone(it){ return /완료|품절|종료/.test(it.status); }
 /* ---------- 데이터 로드 ---------- */
 var CKEY='myo_csv_v1';
 function boot(){
-  if(!CFG.SHEET_CSV_URL){ apply(SAMPLE.map(normalize).filter(Boolean), '샘플 데이터'); return; }
+  if(!CFG.SHEET_CSV_URL){
+    document.getElementById('setupBar').hidden = false;
+    apply(SAMPLE.map(normalize).filter(Boolean), '샘플 데이터'); return;
+  }
   /* 지난번에 받아둔 시트가 있으면 먼저 그려서 바로 보이게 하고, 뒤에서 최신본을 받아 교체 */
   var cached=null; try{ cached=localStorage.getItem(CKEY); }catch(e){}
   if(cached){ apply(parseCSV(cached).map(normalize).filter(Boolean), ''); }
