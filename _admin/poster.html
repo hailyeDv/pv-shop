@@ -46,6 +46,15 @@ h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
 .opts input,.opts select{height:38px;padding:0 11px;border-radius:11px;border:1.5px solid var(--line);
   background:var(--surface-2);outline:none;width:100%}
 .opts input:focus,.opts select:focus{border-color:var(--accent)}
+.bgrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px;padding-top:13px;border-top:1.5px solid var(--line)}
+.bgrow>b{font-size:12.5px;flex:none}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}
+.sw:hover{border-color:var(--accent)}
+.sw[aria-pressed="true"]{border-color:var(--accent-strong);box-shadow:0 0 0 2px var(--accent-wash)}
+.pickc{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  border:1.5px solid var(--line);border-radius:10px;padding:4px 9px;cursor:pointer}
+.pickc input{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
 .logobox{display:flex;gap:12px;align-items:center;margin-top:13px;padding-top:13px;border-top:1.5px solid var(--line)}
 .logobox img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex:none}
 .logobox b{display:block;font-size:12.5px}
@@ -109,6 +118,11 @@ h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
           <label>한 줄에 몇 개<select id="cols">
             <option value="2">2개</option><option value="3" selected>3개</option>
             <option value="4">4개</option><option value="5">5개</option></select></label>
+        </div>
+        <div class="bgrow">
+          <b>바깥 배경</b>
+          <div class="swatches" id="swatches"></div>
+          <label class="pickc">직접 고르기<input type="color" id="bg" value="#eee0fb"></label>
         </div>
         <div class="logobox" id="logobox">
           <img id="logoPv" alt="" hidden>
@@ -206,6 +220,25 @@ $('rows').addEventListener('click',function(e){
 ['title','sub','cols','foot'].forEach(function(id){
   $(id).addEventListener('input',schedule); $(id).addEventListener('change',schedule); });
 
+var PRESETS=[['#eee0fb','라벤더'],['#fde3ef','벚꽃'],['#dff0fb','하늘'],['#ddf5ec','민트'],
+  ['#fcf0d9','크림'],['#f2f0f4','연회색'],['#4a3a63','보라밤'],['#1e1b26','검정']];
+$('swatches').innerHTML=PRESETS.map(function(p){
+  return '<button class="sw" type="button" data-c="'+p[0]+'" title="'+p[1]+'" aria-label="'+p[1]+
+    '" aria-pressed="false" style="background:'+p[0]+'"></button>';
+}).join('');
+function markSw(){
+  var v=$('bg').value.toLowerCase();
+  [].forEach.call($('swatches').children,function(b){
+    b.setAttribute('aria-pressed', b.dataset.c.toLowerCase()===v ? 'true':'false');
+  });
+}
+$('swatches').addEventListener('click',function(e){
+  var b=e.target.closest('.sw'); if(!b) return;
+  $('bg').value=b.dataset.c; markSw(); schedule();
+});
+$('bg').addEventListener('input',function(){ markSw(); schedule(); });
+markSw();
+
 $('logoFile').addEventListener('change',function(e){
   var f=e.target.files&&e.target.files[0]; e.target.value='';
   if(!f||!/^image\//.test(f.type)) return;
@@ -247,6 +280,15 @@ function fitLines(c,text,maxW,maxLines){
   if(line) out.push(line);
   return out.slice(0,maxLines);
 }
+function hex2rgb(h){
+  h=String(h||'').replace('#','');
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var n=parseInt(h,16);
+  if(isNaN(n)) return {r:238,g:224,b:251};
+  return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
+}
+function mixWhite(c,t){ return 'rgb('+Math.round(c.r+(255-c.r)*t)+','+Math.round(c.g+(255-c.g)*t)+','+Math.round(c.b+(255-c.b)*t)+')'; }
+function lum(c){ return (0.299*c.r + 0.587*c.g + 0.114*c.b)/255; }
 function star(c,x,y,r,col){
   c.save(); c.fillStyle=col; c.beginPath();
   c.moveTo(x,y-r); c.quadraticCurveTo(x+r*0.18,y-r*0.18,x+r,y);
@@ -273,9 +315,15 @@ function render(){
   cv.width=W*S; cv.height=H*S;
   var c=cv.getContext('2d'); c.scale(S,S); c.textBaseline='middle';
 
+  var BG=hex2rgb($('bg').value), L=lum(BG), dark=L<0.52;
   var g=c.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#eee0fb'); g.addColorStop(1,'#fbf2fd');
+  g.addColorStop(0,'rgb('+BG.r+','+BG.g+','+BG.b+')');
+  g.addColorStop(1, mixWhite(BG, dark?0.12:0.42));
   c.fillStyle=g; c.fillRect(0,0,W,H);
+  var C_ID = dark? '#ffffff' : '#45305f';
+  var C_CM = dark? 'rgba(255,255,255,.84)' : '#7d6c96';
+  var C_RING = dark? 'rgba(255,255,255,.85)' : '#ffffff';
+  var C_PANEL = dark? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.72)';
 
   /* ===== 머리말: 로고+ID / 말머리 / 코멘트 ===== */
   var hy=HEAD/2, lx=PAD, bx=W/2, bw=0, bh=0;
@@ -289,18 +337,18 @@ function render(){
     var sc=Math.max(d/LOGO.naturalWidth, d/LOGO.naturalHeight);
     var dw=LOGO.naturalWidth*sc, dh=LOGO.naturalHeight*sc;
     c.drawImage(LOGO, lx+d/2-dw/2, hy-dh/2, dw, dh); c.restore();
-    c.save(); c.lineWidth=3; c.strokeStyle='#ffffff';
+    c.save(); c.lineWidth=3; c.strokeStyle=C_RING;
     c.beginPath(); c.arc(lx+d/2,hy,d/2,0,Math.PI*2); c.stroke(); c.restore();
     lx+=d+14;
   }
   if(ID){
     c.font='400 '+F_ID+'px Jua,"Noto Sans KR",sans-serif';
-    c.fillStyle='#45305f'; c.textAlign='left';
+    c.fillStyle=C_ID; c.textAlign='left';
     c.fillText(ID, lx, hy+1, Math.max(60, bx-18-lx));
   }
   if(CM){
     c.font='500 '+F_CM+'px "Noto Sans KR",sans-serif';
-    c.fillStyle='#7d6c96'; c.textAlign='right';
+    c.fillStyle=C_CM; c.textAlign='right';
     c.fillText(CM, W-PAD, hy+1, Math.max(60, (W-PAD)-(bx+bw+18)));
   }
   if(SUB){                                   /* 가운데, 제일 크고 눈에 띄게 */
@@ -322,7 +370,7 @@ function render(){
   /* ===== 상품 판 ===== */
   var px=PAD, py=HEAD;
   c.save(); c.shadowColor='rgba(93,62,140,.10)'; c.shadowBlur=14; c.shadowOffsetY=4;
-  c.fillStyle='rgba(255,255,255,.72)'; rrect(c,px,py,panelW,panelH,22); c.fill(); c.restore();
+  c.fillStyle=C_PANEL; rrect(c,px,py,panelW,panelH,22); c.fill(); c.restore();
 
   c.textAlign='center';
   list.forEach(function(r,i){
