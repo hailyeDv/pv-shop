@@ -46,11 +46,19 @@ h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
 .opts input,.opts select{height:38px;padding:0 11px;border-radius:11px;border:1.5px solid var(--line);
   background:var(--surface-2);outline:none;width:100%}
 .opts input:focus,.opts select:focus{border-color:var(--accent)}
+.logobox{display:flex;gap:12px;align-items:center;margin-top:13px;padding-top:13px;border-top:1.5px solid var(--line)}
+.logobox img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);flex:none}
+.logobox b{display:block;font-size:12.5px}
+.logobox span{display:block;font-size:11.5px;color:var(--ink-soft);line-height:1.45}
+.logoacts{display:flex;gap:6px;margin-top:6px}
+.mini{display:inline-block;padding:5px 11px;border-radius:9px;font-size:11.5px;font-weight:700;
+  background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink-soft);cursor:pointer}
+.mini:hover{border-color:var(--accent);color:var(--accent-strong)}
 .rows{display:flex;flex-direction:column;gap:10px;margin-top:13px}
 .row{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;
   background:var(--surface-2);border:1.5px solid var(--line);border-radius:14px;padding:9px}
 .row img{width:62px;height:62px;object-fit:cover;border-radius:10px;background:var(--surface);display:block}
-.row .ins{display:grid;grid-template-columns:1fr 92px;gap:7px;min-width:0}
+.row .ins{display:grid;grid-template-columns:1fr;gap:7px;min-width:0}
 .row input{height:36px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);
   background:var(--surface);outline:none;min-width:0;width:100%}
 .row input:focus{border-color:var(--accent)}
@@ -91,14 +99,27 @@ h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
       </div>
 
       <div class="card" style="margin-top:14px">
-        <h2>제목 · 모양</h2>
+        <h2>머리말</h2>
         <div class="opts">
-          <label>제목<input id="title" value="멍요네 PV 쇼핑몰"></label>
-          <label>말머리<input id="sub" value="팝니다" placeholder="팝니다 / 삽니다"></label>
+          <label>ID (가게 이름)<input id="title" value="멍요네"></label>
+          <label>말머리<select id="sub">
+            <option value="판매" selected>판매</option>
+            <option value="구매">구매</option></select></label>
+          <label>코멘트<input id="foot" value="문의는 카카오톡 오픈채팅으로"></label>
           <label>한 줄에 몇 개<select id="cols">
             <option value="2">2개</option><option value="3" selected>3개</option>
             <option value="4">4개</option><option value="5">5개</option></select></label>
-          <label>맨 아래 문구<input id="foot" value="문의는 카카오톡 오픈채팅으로"></label>
+        </div>
+        <div class="logobox" id="logobox">
+          <img id="logoPv" alt="" hidden>
+          <div>
+            <b>로고 이미지</b>
+            <span>동그랗게 잘려서 ID 왼쪽에 들어갑니다. 없으면 ID만 나옵니다.</span>
+            <div class="logoacts">
+              <label class="mini">고르기<input type="file" id="logoFile" accept="image/*" hidden></label>
+              <button class="mini" id="logoClear" hidden>빼기</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -129,7 +150,7 @@ var $=function(id){return document.getElementById(id);};
 var tT; function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');
   clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},2800);}
 
-var list=[], seq=0, canvas=null, drawTimer=null;
+var list=[], seq=0, canvas=null, drawTimer=null, LOGO=null, LOGOURL=null;
 
 /* ---- 입력 ---- */
 function load(file){
@@ -182,7 +203,23 @@ $('rows').addEventListener('click',function(e){
   list.forEach(function(x){ if(x.id===id && x.url) URL.revokeObjectURL(x.url); });
   list=list.filter(function(x){return x.id!==id;}); drawRows(); schedule();
 });
-['title','sub','cols','foot'].forEach(function(id){ $(id).addEventListener('input',schedule); });
+['title','sub','cols','foot'].forEach(function(id){
+  $(id).addEventListener('input',schedule); $(id).addEventListener('change',schedule); });
+
+$('logoFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; e.target.value='';
+  if(!f||!/^image\//.test(f.type)) return;
+  load(f).then(function(o){
+    if(LOGOURL) URL.revokeObjectURL(LOGOURL);
+    LOGO=o.im; LOGOURL=o.url;
+    var pv=$('logoPv'); pv.src=o.url; pv.hidden=false; $('logoClear').hidden=false;
+    schedule();
+  });
+});
+$('logoClear').addEventListener('click',function(){
+  if(LOGOURL) URL.revokeObjectURL(LOGOURL);
+  LOGO=null; LOGOURL=null; $('logoPv').hidden=true; this.hidden=true; schedule();
+});
 $('clearBtn').addEventListener('click',function(){
   list.forEach(function(x){ if(x.url) URL.revokeObjectURL(x.url); });
   list=[]; drawRows(); schedule(); toast('비웠어요.'); });
@@ -210,77 +247,108 @@ function fitLines(c,text,maxW,maxLines){
   if(line) out.push(line);
   return out.slice(0,maxLines);
 }
+function star(c,x,y,r,col){
+  c.save(); c.fillStyle=col; c.beginPath();
+  c.moveTo(x,y-r); c.quadraticCurveTo(x+r*0.18,y-r*0.18,x+r,y);
+  c.quadraticCurveTo(x+r*0.18,y+r*0.18,x,y+r);
+  c.quadraticCurveTo(x-r*0.18,y+r*0.18,x-r,y);
+  c.quadraticCurveTo(x-r*0.18,y-r*0.18,x,y-r);
+  c.fill(); c.restore();
+}
 function render(){
   var wrap=$('pvwrap');
   if(!list.length){ wrap.innerHTML='<div class="none">아직 붙여넣은 캡쳐가 없습니다</div>'; $('meta').textContent=''; return; }
 
   var S=2;                                   /* 선명하게 2배로 그린 뒤 줄여서 보여줌 */
   var cols=+$('cols').value, n=list.length, rows=Math.ceil(n/cols);
-  var PAD=26, GAP=16, CW=270, IMG=240, NAME=56, PRICE=34, CH=12+IMG+NAME+PRICE+14;
-  var HEAD=$('title').value.trim()||$('sub').value.trim() ? 104 : 0;
-  var FOOT=$('foot').value.trim() ? 58 : 0;
-  var W=PAD*2+cols*CW+(cols-1)*GAP;
-  var H=HEAD+PAD+rows*CH+(rows-1)*GAP+PAD+FOOT;
+  var ID=$('title').value.trim(), SUB=$('sub').value, CM=$('foot').value.trim();
+
+  var F_ID=36, F_SUB=52, F_CM=Math.round(F_ID*0.7);   /* 말머리가 제일 크고, 코멘트는 ID보다 30% 작게 */
+  var PAD=26, GAP=14, PPAD=18, CW=250, PRICE_H=50, IMG_H=Math.round(CW*1.05), CH=PRICE_H+IMG_H;
+  var HEAD=112;
+  var panelW=cols*CW+(cols-1)*GAP+PPAD*2, panelH=rows*CH+(rows-1)*GAP+PPAD*2;
+  var W=panelW+PAD*2, H=HEAD+panelH+PAD;
 
   var cv=document.createElement('canvas');
   cv.width=W*S; cv.height=H*S;
-  var c=cv.getContext('2d'); c.scale(S,S);
-  c.textBaseline='top';
+  var c=cv.getContext('2d'); c.scale(S,S); c.textBaseline='middle';
 
-  /* 배경 */
   var g=c.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#efe3fb'); g.addColorStop(1,'#f9f1fd');
+  g.addColorStop(0,'#eee0fb'); g.addColorStop(1,'#fbf2fd');
   c.fillStyle=g; c.fillRect(0,0,W,H);
 
-  /* 머리말 */
-  if(HEAD){
-    var t=$('title').value.trim(), sb=$('sub').value.trim(), tx=PAD;
-    if(sb){
-      c.font='700 19px "Noto Sans KR",sans-serif';
-      var pw=c.measureText(sb).width+30;
-      c.fillStyle='#a97fd6'; rrect(c,PAD,30,pw,34,17); c.fill();
-      c.fillStyle='#ffffff'; c.fillText(sb,PAD+15,36);
-      tx=PAD+pw+14;
-    }
-    if(t){
-      c.font='400 30px Jua,"Noto Sans KR",sans-serif'; c.fillStyle='#4a3366';
-      c.fillText(t,tx,31);
-    }
+  /* ===== 머리말: 로고+ID / 말머리 / 코멘트 ===== */
+  var hy=HEAD/2, lx=PAD, bx=W/2, bw=0, bh=0;
+  if(SUB){                                   /* 말머리 크기를 먼저 재서 양옆 자리를 남김 */
+    c.font='400 '+F_SUB+'px Jua,"Noto Sans KR",sans-serif';
+    bw=c.measureText(SUB).width+58; bh=F_SUB+26; bx=W/2-bw/2;
   }
-
-  /* 카드들 */
-  list.forEach(function(r,i){
-    var cx=PAD+(i%cols)*(CW+GAP), cy=HEAD+PAD+Math.floor(i/cols)*(CH+GAP);
+  if(LOGO){
+    var d=68;
+    c.save(); c.beginPath(); c.arc(lx+d/2,hy,d/2,0,Math.PI*2); c.clip();
+    var sc=Math.max(d/LOGO.naturalWidth, d/LOGO.naturalHeight);
+    var dw=LOGO.naturalWidth*sc, dh=LOGO.naturalHeight*sc;
+    c.drawImage(LOGO, lx+d/2-dw/2, hy-dh/2, dw, dh); c.restore();
+    c.save(); c.lineWidth=3; c.strokeStyle='#ffffff';
+    c.beginPath(); c.arc(lx+d/2,hy,d/2,0,Math.PI*2); c.stroke(); c.restore();
+    lx+=d+14;
+  }
+  if(ID){
+    c.font='400 '+F_ID+'px Jua,"Noto Sans KR",sans-serif';
+    c.fillStyle='#45305f'; c.textAlign='left';
+    c.fillText(ID, lx, hy+1, Math.max(60, bx-18-lx));
+  }
+  if(CM){
+    c.font='500 '+F_CM+'px "Noto Sans KR",sans-serif';
+    c.fillStyle='#7d6c96'; c.textAlign='right';
+    c.fillText(CM, W-PAD, hy+1, Math.max(60, (W-PAD)-(bx+bw+18)));
+  }
+  if(SUB){                                   /* 가운데, 제일 크고 눈에 띄게 */
+    var by=hy-bh/2;
     c.save();
-    c.shadowColor='rgba(93,62,140,.13)'; c.shadowBlur=10; c.shadowOffsetY=3;
-    c.fillStyle='#ffffff'; rrect(c,cx,cy,CW,CH,18); c.fill();
+    c.shadowColor='rgba(190,70,150,.32)'; c.shadowBlur=14; c.shadowOffsetY=5;
+    var bg=c.createLinearGradient(bx,by,bx,by+bh);
+    bg.addColorStop(0,'#f473b4'); bg.addColorStop(1,'#9f6ad8');
+    c.fillStyle=bg; rrect(c,bx,by,bw,bh,bh/2); c.fill();
     c.restore();
-
-    /* 이미지: 칸을 꽉 채우도록 잘라서 그림 */
-    var ix=cx+15, iy=cy+12, iw=CW-30, ih=IMG;
-    c.save(); rrect(c,ix,iy,iw,ih,13); c.clip();
-    c.fillStyle='#f4eefb'; c.fillRect(ix,iy,iw,ih);
-    var im=r.im, sc=Math.max(iw/im.naturalWidth, ih/im.naturalHeight);
-    var dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
-    c.drawImage(im, ix+(iw-dw)/2, iy+(ih-dh)/2, dw, dh);
-    c.restore();
-
-    /* 이름 (최대 2줄) */
-    c.font='500 16px "Noto Sans KR",sans-serif'; c.fillStyle='#3b2a52';
-    var lines=fitLines(c, r.name||'이름 없음', CW-30, 2);
-    lines.forEach(function(ln,k){ c.fillText(ln, ix, iy+ih+12+k*21); });
-
-    /* 금액 */
-    c.font='700 21px "Noto Sans KR",sans-serif'; c.fillStyle='#e5417f';
-    c.fillText(r.price||'가격 문의', ix, cy+12+IMG+NAME);
-  });
-
-  /* 꼬리말 */
-  if(FOOT){
-    c.font='500 16px "Noto Sans KR",sans-serif'; c.fillStyle='#7e6b94'; c.textAlign='center';
-    c.fillText($('foot').value.trim(), W/2, H-FOOT+18);
-    c.textAlign='left';
+    c.save(); c.lineWidth=3.5; c.strokeStyle='rgba(255,255,255,.9)';
+    rrect(c,bx+2,by+2,bw-4,bh-4,(bh-4)/2); c.stroke(); c.restore();
+    c.font='400 '+F_SUB+'px Jua,"Noto Sans KR",sans-serif';
+    c.textAlign='center'; c.fillStyle='#ffffff'; c.fillText(SUB,W/2,hy+2);
+    star(c,bx-13,by+9,8,'#f9c6e2'); star(c,bx+bw+13,by+bh-9,8,'#f9c6e2');
+    star(c,bx+bw+6,by+4,5,'#ffffff');
   }
+
+  /* ===== 상품 판 ===== */
+  var px=PAD, py=HEAD;
+  c.save(); c.shadowColor='rgba(93,62,140,.10)'; c.shadowBlur=14; c.shadowOffsetY=4;
+  c.fillStyle='rgba(255,255,255,.72)'; rrect(c,px,py,panelW,panelH,22); c.fill(); c.restore();
+
+  c.textAlign='center';
+  list.forEach(function(r,i){
+    var cx=px+PPAD+(i%cols)*(CW+GAP), cy=py+PPAD+Math.floor(i/cols)*(CH+GAP);
+    c.save();
+    c.shadowColor='rgba(93,62,140,.13)'; c.shadowBlur=9; c.shadowOffsetY=3;
+    c.fillStyle='#ffffff'; rrect(c,cx,cy,CW,CH,16); c.fill(); c.restore();
+
+    /* 금액 띠 (위) */
+    c.save(); rrect(c,cx,cy,CW,PRICE_H,16); c.clip();
+    c.fillStyle='#fdeaf3'; c.fillRect(cx,cy,CW,PRICE_H); c.restore();
+    c.font='700 25px "Noto Sans KR",sans-serif'; c.fillStyle='#dd2a70';
+    c.fillText(r.price||'가격 문의', cx+CW/2, cy+PRICE_H/2+1);
+    c.save(); c.strokeStyle='#f6d3e4'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(cx+10,cy+PRICE_H); c.lineTo(cx+CW-10,cy+PRICE_H); c.stroke(); c.restore();
+
+    /* 이미지 (아래) */
+    var ix=cx, iy=cy+PRICE_H, iw=CW, ih=IMG_H;
+    c.save(); rrect(c,cx,cy,CW,CH,16); c.clip();
+    c.fillStyle='#f5eefb'; c.fillRect(ix,iy,iw,ih);
+    var im=r.im, s2=Math.max(iw/im.naturalWidth, ih/im.naturalHeight);
+    var w2=im.naturalWidth*s2, h2=im.naturalHeight*s2;
+    c.drawImage(im, ix+(iw-w2)/2, iy+(ih-h2)/2, w2, h2);
+    c.restore();
+  });
+  c.textAlign='left';
 
   canvas=cv;
   wrap.innerHTML=''; wrap.appendChild(cv);
@@ -290,9 +358,10 @@ function render(){
 /* 글꼴이 준비된 뒤에 그려야 한글이 제대로 들어감 */
 if(document.fonts && document.fonts.load){
   Promise.all([
-    document.fonts.load('400 30px Jua'),
-    document.fonts.load('700 21px "Noto Sans KR"'),
-    document.fonts.load('500 16px "Noto Sans KR"')
+    document.fonts.load('400 52px Jua'),
+    document.fonts.load('400 36px Jua'),
+    document.fonts.load('700 25px "Noto Sans KR"'),
+    document.fonts.load('500 25px "Noto Sans KR"')
   ]).then(function(){ if(list.length) render(); });
 }
 
