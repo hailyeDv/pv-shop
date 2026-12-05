@@ -296,6 +296,13 @@ if(document.fonts && document.fonts.load){
   ]).then(function(){ if(list.length) render(); });
 }
 
+/* 미리보기 창(아티팩트) 안에서는 파일 저장이 막혀 있어 버튼을 숨김 */
+if(window.self!==window.top){
+  $('saveBtn').classList.add('hidden');
+  $('meta').insertAdjacentHTML('afterend',
+    '<p class="meta">여기서는 파일 저장이 막혀 있습니다. <b>이미지 복사</b>를 쓰세요.</p>');
+}
+
 /* ---- 내보내기 ---- */
 function blob(){ return new Promise(function(res){ canvas.toBlob(res,'image/png'); }); }
 $('copyBtn').addEventListener('click',function(){
