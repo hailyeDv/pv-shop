@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>판매글 이미지 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 왼쪽에 입력 목록, 오른쪽에 결과 미리보기 (좁으면 위아래로) */
+:root{
+  --bg:#f7f2fd;--surface:#fff;--surface-2:#fbf8ff;--ink:#3b2a52;--ink-soft:#827597;
+  --line:#ece3f7;--accent:#a97fd6;--accent-strong:#7e4fb5;--accent-wash:#f3ebfd;--hot:#e5417f;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1526;--surface:#261c33;--surface-2:#2d2240;--ink:#f0e8fa;--ink-soft:#b3a4c9;
+  --line:#3a2d4d;--accent:#bd97e6;--accent-strong:#d2b4f2;--accent-wash:#352746;--hot:#ff7ab0;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#1c1526;--surface:#261c33;--surface-2:#2d2240;--ink:#f0e8fa;
+  --ink-soft:#b3a4c9;--line:#3a2d4d;--accent:#bd97e6;--accent-strong:#d2b4f2;
+  --accent-wash:#352746;--hot:#ff7ab0;color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",sans-serif;font-size:14px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:2.5px solid var(--accent-strong);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 70px}
+h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
+.lead{color:var(--ink-soft);margin:0 0 18px;font-size:13.5px}
+.cols{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 380px;align-items:start}
+  .side{position:sticky;top:18px}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:14px;margin:0 0 12px;color:var(--ink-soft);letter-spacing:.02em}
+.drop{border:2.5px dashed var(--accent);border-radius:18px;background:var(--surface);
+  padding:26px 18px;text-align:center;transition:background .15s}
+.drop.hot{background:var(--accent-wash)}
+.drop p{margin:0 0 3px;font-family:Jua,sans-serif;font-size:17px}
+.drop small{color:var(--ink-soft);display:block;margin-bottom:13px}
+.pick{display:inline-block;padding:10px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:13.5px}
+.pick:hover{background:var(--accent-strong)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.opts label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--ink-soft)}
+.opts input,.opts select{height:38px;padding:0 11px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--surface-2);outline:none;width:100%}
+.opts input:focus,.opts select:focus{border-color:var(--accent)}
+.rows{display:flex;flex-direction:column;gap:10px;margin-top:13px}
+.row{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;
+  background:var(--surface-2);border:1.5px solid var(--line);border-radius:14px;padding:9px}
+.row img{width:62px;height:62px;object-fit:cover;border-radius:10px;background:var(--surface);display:block}
+.row .ins{display:grid;grid-template-columns:1fr 92px;gap:7px;min-width:0}
+.row input{height:36px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--surface);outline:none;min-width:0;width:100%}
+.row input:focus{border-color:var(--accent)}
+.row .rm{width:32px;height:32px;border-radius:9px;background:var(--surface);border:1.5px solid var(--line);
+  color:var(--ink-soft);font-size:15px;line-height:1}
+.row .rm:hover{border-color:var(--hot);color:var(--hot)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.btn{padding:11px 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:13.5px}
+.btn:hover{background:var(--accent-strong)}
+.btn.ghost{background:var(--surface-2);color:var(--ink-soft);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-strong)}
+.btn:disabled{opacity:.5;cursor:default}
+.pvwrap{background:var(--surface-2);border:1.5px solid var(--line);border-radius:14px;padding:11px;
+  max-height:60vh;overflow:auto}
+.pvwrap canvas{width:100%;height:auto;display:block;border-radius:9px}
+.pvwrap .none{color:var(--ink-soft);font-size:12.5px;text-align:center;padding:38px 0}
+.meta{font-size:11.5px;color:var(--ink-soft);margin-top:8px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:40;background:var(--ink);
+  color:var(--bg);padding:12px 18px;border-radius:14px;font-size:13.5px;font-weight:500;opacity:0;
+  pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>판매글 이미지 만들기</h1>
+  <p class="lead">캡쳐를 붙여넣고 이름·금액만 적으면 <b>한 장짜리 판매글 이미지</b>로 합쳐 줍니다.
+    카톡이나 커뮤니티에 그대로 올리세요.</p>
+
+  <div class="cols">
+    <div>
+      <div class="drop" id="drop" tabindex="0">
+        <p>여기에 캡쳐를 붙여넣으세요</p>
+        <small>Ctrl+V · 끌어다 놓기 · 여러 장 한 번에 가능</small>
+        <label class="pick">파일 고르기<input type="file" id="file" accept="image/*" multiple hidden></label>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>제목 · 모양</h2>
+        <div class="opts">
+          <label>제목<input id="title" value="멍요네 PV 쇼핑몰"></label>
+          <label>말머리<input id="sub" value="팝니다" placeholder="팝니다 / 삽니다"></label>
+          <label>한 줄에 몇 개<select id="cols">
+            <option value="2">2개</option><option value="3" selected>3개</option>
+            <option value="4">4개</option><option value="5">5개</option></select></label>
+          <label>맨 아래 문구<input id="foot" value="문의는 카카오톡 오픈채팅으로"></label>
+        </div>
+      </div>
+
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>미리보기</h2>
+        <div class="pvwrap" id="pvwrap"><div class="none">아직 붙여넣은 캡쳐가 없습니다</div></div>
+        <p class="meta" id="meta"></p>
+        <div class="acts">
+          <button class="btn" id="copyBtn" disabled>이미지 복사</button>
+          <button class="btn ghost" id="saveBtn" disabled>PNG 저장</button>
+          <button class="btn ghost" id="clearBtn" disabled>비우기</button>
+        </div>
+        <p class="meta">복사가 되면 카톡 입력창에서 <b>Ctrl+V</b> 로 바로 보낼 수 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var tT; function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},2800);}
+
+var list=[], seq=0, canvas=null, drawTimer=null;
+
+/* ---- 입력 ---- */
+function load(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){ res({im:im,url:url}); };
+    im.onerror=function(){ URL.revokeObjectURL(url); rej(); };
+    im.src=url;
+  });
+}
+function addFiles(files){
+  var imgs=[].slice.call(files).filter(function(f){return /^image\//.test(f.type);});
+  if(!imgs.length){ toast('이미지를 못 찾았어요.'); return; }
+  Promise.all(imgs.map(function(f){
+    return load(f).then(function(o){ list.push({id:++seq,im:o.im,url:o.url,name:'',price:''}); }).catch(function(){});
+  })).then(function(){ drawRows(); schedule(); });
+}
+document.addEventListener('paste',function(e){
+  var it=e.clipboardData&&e.clipboardData.items; if(!it) return;
+  var fs=[]; for(var i=0;i<it.length;i++){ if(it[i].kind==='file'){ var f=it[i].getAsFile(); if(f) fs.push(f); } }
+  if(fs.length){ e.preventDefault(); addFiles(fs); }
+});
+var drop=$('drop');
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('hot');});});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('hot');});});
+drop.addEventListener('drop',function(e){ addFiles(e.dataTransfer.files); });
+$('file').addEventListener('change',function(e){ addFiles(e.target.files); e.target.value=''; });
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function drawRows(){
+  $('rows').innerHTML=list.map(function(r){
+    return '<div class="row" data-id="'+r.id+'">'+
+      '<img src="'+r.url+'" alt="">'+
+      '<div class="ins">'+
+        '<input data-f="name" value="'+esc(r.name)+'" placeholder="아이템 이름">'+
+        '<input data-f="price" value="'+esc(r.price)+'" placeholder="0.2">'+
+      '</div><button class="rm" aria-label="빼기">✕</button></div>';
+  }).join('');
+  var has=list.length>0;
+  ['copyBtn','saveBtn','clearBtn'].forEach(function(id){ $(id).disabled=!has; });
+}
+$('rows').addEventListener('input',function(e){
+  var f=e.target.dataset.f; if(!f) return;
+  var id=+e.target.closest('.row').dataset.id;
+  var r=list.filter(function(x){return x.id===id;})[0]; if(r){ r[f]=e.target.value; schedule(); }
+});
+$('rows').addEventListener('click',function(e){
+  if(!e.target.classList.contains('rm')) return;
+  var id=+e.target.closest('.row').dataset.id;
+  list.forEach(function(x){ if(x.id===id && x.url) URL.revokeObjectURL(x.url); });
+  list=list.filter(function(x){return x.id!==id;}); drawRows(); schedule();
+});
+['title','sub','cols','foot'].forEach(function(id){ $(id).addEventListener('input',schedule); });
+$('clearBtn').addEventListener('click',function(){
+  list.forEach(function(x){ if(x.url) URL.revokeObjectURL(x.url); });
+  list=[]; drawRows(); schedule(); toast('비웠어요.'); });
+
+/* ---- 그리기 ---- */
+function schedule(){ clearTimeout(drawTimer); drawTimer=setTimeout(render,90); }
+function rrect(c,x,y,w,h,r){
+  if(c.roundRect){ c.beginPath(); c.roundRect(x,y,w,h,r); return; }
+  c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+function fitLines(c,text,maxW,maxLines){
+  var out=[],line='';
+  for(var i=0;i<text.length;i++){
+    var t=line+text[i];
+    if(c.measureText(t).width>maxW && line){
+      out.push(line); line=text[i];
+      if(out.length===maxLines){ 
+        var last=out[maxLines-1];
+        while(last && c.measureText(last+'…').width>maxW) last=last.slice(0,-1);
+        out[maxLines-1]=last+'…'; return out;
+      }
+    } else line=t;
+  }
+  if(line) out.push(line);
+  return out.slice(0,maxLines);
+}
+function render(){
+  var wrap=$('pvwrap');
+  if(!list.length){ wrap.innerHTML='<div class="none">아직 붙여넣은 캡쳐가 없습니다</div>'; $('meta').textContent=''; return; }
+
+  var S=2;                                   /* 선명하게 2배로 그린 뒤 줄여서 보여줌 */
+  var cols=+$('cols').value, n=list.length, rows=Math.ceil(n/cols);
+  var PAD=26, GAP=16, CW=270, IMG=240, NAME=56, PRICE=34, CH=12+IMG+NAME+PRICE+14;
+  var HEAD=$('title').value.trim()||$('sub').value.trim() ? 104 : 0;
+  var FOOT=$('foot').value.trim() ? 58 : 0;
+  var W=PAD*2+cols*CW+(cols-1)*GAP;
+  var H=HEAD+PAD+rows*CH+(rows-1)*GAP+PAD+FOOT;
+
+  var cv=document.createElement('canvas');
+  cv.width=W*S; cv.height=H*S;
+  var c=cv.getContext('2d'); c.scale(S,S);
+  c.textBaseline='top';
+
+  /* 배경 */
+  var g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#efe3fb'); g.addColorStop(1,'#f9f1fd');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+
+  /* 머리말 */
+  if(HEAD){
+    var t=$('title').value.trim(), sb=$('sub').value.trim(), tx=PAD;
+    if(sb){
+      c.font='700 19px "Noto Sans KR",sans-serif';
+      var pw=c.measureText(sb).width+30;
+      c.fillStyle='#a97fd6'; rrect(c,PAD,30,pw,34,17); c.fill();
+      c.fillStyle='#ffffff'; c.fillText(sb,PAD+15,36);
+      tx=PAD+pw+14;
+    }
+    if(t){
+      c.font='400 30px Jua,"Noto Sans KR",sans-serif'; c.fillStyle='#4a3366';
+      c.fillText(t,tx,31);
+    }
+  }
+
+  /* 카드들 */
+  list.forEach(function(r,i){
+    var cx=PAD+(i%cols)*(CW+GAP), cy=HEAD+PAD+Math.floor(i/cols)*(CH+GAP);
+    c.save();
+    c.shadowColor='rgba(93,62,140,.13)'; c.shadowBlur=10; c.shadowOffsetY=3;
+    c.fillStyle='#ffffff'; rrect(c,cx,cy,CW,CH,18); c.fill();
+    c.restore();
+
+    /* 이미지: 칸을 꽉 채우도록 잘라서 그림 */
+    var ix=cx+15, iy=cy+12, iw=CW-30, ih=IMG;
+    c.save(); rrect(c,ix,iy,iw,ih,13); c.clip();
+    c.fillStyle='#f4eefb'; c.fillRect(ix,iy,iw,ih);
+    var im=r.im, sc=Math.max(iw/im.naturalWidth, ih/im.naturalHeight);
+    var dw=im.naturalWidth*sc, dh=im.naturalHeight*sc;
+    c.drawImage(im, ix+(iw-dw)/2, iy+(ih-dh)/2, dw, dh);
+    c.restore();
+
+    /* 이름 (최대 2줄) */
+    c.font='500 16px "Noto Sans KR",sans-serif'; c.fillStyle='#3b2a52';
+    var lines=fitLines(c, r.name||'이름 없음', CW-30, 2);
+    lines.forEach(function(ln,k){ c.fillText(ln, ix, iy+ih+12+k*21); });
+
+    /* 금액 */
+    c.font='700 21px "Noto Sans KR",sans-serif'; c.fillStyle='#e5417f';
+    c.fillText(r.price||'가격 문의', ix, cy+12+IMG+NAME);
+  });
+
+  /* 꼬리말 */
+  if(FOOT){
+    c.font='500 16px "Noto Sans KR",sans-serif'; c.fillStyle='#7e6b94'; c.textAlign='center';
+    c.fillText($('foot').value.trim(), W/2, H-FOOT+18);
+    c.textAlign='left';
+  }
+
+  canvas=cv;
+  wrap.innerHTML=''; wrap.appendChild(cv);
+  $('meta').textContent='상품 '+n+'개 · '+(W*S)+'×'+(H*S)+'px';
+}
+
+/* 글꼴이 준비된 뒤에 그려야 한글이 제대로 들어감 */
+if(document.fonts && document.fonts.load){
+  Promise.all([
+    document.fonts.load('400 30px Jua'),
+    document.fonts.load('700 21px "Noto Sans KR"'),
+    document.fonts.load('500 16px "Noto Sans KR"')
+  ]).then(function(){ if(list.length) render(); });
+}
+
+/* ---- 내보내기 ---- */
+function blob(){ return new Promise(function(res){ canvas.toBlob(res,'image/png'); }); }
+$('copyBtn').addEventListener('click',function(){
+  if(!canvas) return;
+  if(!(navigator.clipboard && window.ClipboardItem)){ toast('이 브라우저는 이미지 복사를 지원하지 않아요. PNG 저장을 써주세요.'); return; }
+  blob().then(function(b){
+    return navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
+  }).then(function(){ toast('이미지를 복사했어요. 카톡에서 Ctrl+V 하세요.'); })
+   .catch(function(){ toast('복사가 막혔어요. PNG 저장을 써주세요.'); });
+});
+$('saveBtn').addEventListener('click',function(){
+  if(!canvas) return;
+  blob().then(function(b){
+    var a=document.createElement('a'), u=URL.createObjectURL(b);
+    var d=new Date(), p=function(x){return ('0'+x).slice(-2);};
+    a.href=u; a.download='판매글_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },1000);
+    toast('저장했어요.');
+  });
+});
+})();
+</script>
+</body>
+</html>
